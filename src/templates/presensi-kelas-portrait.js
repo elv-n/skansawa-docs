@@ -54,7 +54,7 @@ export function generatePresensiKelasPortrait(data) {
       <table class="pt-meta-table">
         <tr>
           <td class="pt-mt-left"><span class="pt-lbl">Kelas</span>&nbsp;:&nbsp;${selectedClass}</td>
-          <td class="pt-mt-right"><span class="pt-lbl">Semester</span>&nbsp;:&nbsp;${selectedSemester || 'Gasal'}</td>
+          <td class="pt-mt-right"><span class="pt-lbl">Semester</span>&nbsp;:&nbsp;${selectedSemester || 'Genap'}</td>
         </tr>
         <tr>
           <td class="pt-mt-left"><span class="pt-lbl">Bulan</span>&nbsp;:&nbsp;........................................</td>

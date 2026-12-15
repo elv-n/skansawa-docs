@@ -55,7 +55,7 @@ export function generateDaftarNilai(data) {
         <tr>
           <td class="dn-mt-label">Kelas/Fase/Semester</td>
           <td class="dn-mt-colon">:</td>
-          <td class="dn-mt-value"><strong>${selectedClass}</strong> &nbsp;&nbsp;&nbsp;/.............../${selectedSemester || "Gasal"}</td>
+          <td class="dn-mt-value"><strong>${selectedClass}</strong> &nbsp;&nbsp;&nbsp;/.............../${selectedSemester || "Genap"}</td>
         </tr>
         <tr>
           <td class="dn-mt-label">Tahun Ajaran</td>

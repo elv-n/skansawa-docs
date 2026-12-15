@@ -76,7 +76,7 @@ function generateExcelPresensiGuru(workbook, pagesData) {
     sheet.getCell("A5").value = `Kelas`;
     sheet.getCell("C5").value = `: ${selectedClass}`;
     sheet.getCell("Q5").value = `Semester`;
-    sheet.getCell("T5").value = `: ${data.selectedSemester || "Gasal"}`;
+    sheet.getCell("T5").value = `: ${data.selectedSemester || "Genap"}`;
 
     sheet.getCell("A6").value = `Bulan`;
     sheet.getCell("C6").value = `: .....................................................`;
@@ -222,7 +222,7 @@ function generateExcelPresensiKelasLandscape(workbook, pagesData) {
     sheet.getCell("A4").value = `Kelas`;
     sheet.getCell("B4").value = `: ${selectedClass}`;
     sheet.getCell("V4").value = `Semester`;
-    sheet.getCell("X4").value = `: ${data.selectedSemester || "Gasal"}`;
+    sheet.getCell("X4").value = `: ${data.selectedSemester || "Genap"}`;
 
     sheet.getCell("A5").value = `Bulan`;
     sheet.getCell("B5").value = `: ................................`;
@@ -396,7 +396,7 @@ function generateExcelPresensiKelasPortrait(workbook, pagesData) {
     sheet.getCell("A5").font = { name: "Times New Roman", size: 8, bold: true };
 
     sheet.mergeCells("W5:AM5");
-    sheet.getCell("W5").value = `Semester : ${data.selectedSemester || "Gasal"}`;
+    sheet.getCell("W5").value = `Semester : ${data.selectedSemester || "Genap"}`;
     sheet.getCell("W5").font = { name: "Times New Roman", size: 8, bold: true };
 
     sheet.mergeCells("A6:C6");
@@ -561,11 +561,11 @@ function generateExcelDaftarNilai(workbook, pagesData) {
     sheet.getCell("C3").value = `: ...............................................`;
 
     sheet.getCell("B4").value = `Kelas/Fase/Semester`;
-    sheet.getCell("C4").value = `: ${selectedClass} /.............../${data.selectedSemester || "Gasal"}`;
+    sheet.getCell("C4").value = `: ${selectedClass} /.............../${data.selectedSemester || "Genap"}`;
     sheet.getCell("C4").font = { name: "Times New Roman", size: 10, bold: true };
 
     sheet.getCell("B5").value = `Tahun Ajaran`;
-    sheet.getCell("C5").value = `: 2025-2026`;
+    sheet.getCell("C5").value = `: 2026/2027`;
     sheet.getCell("C5").font = { name: "Times New Roman", size: 10, bold: true };
 
     // Table Header Structure

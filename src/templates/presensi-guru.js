@@ -76,7 +76,7 @@ export function generatePresensiGuru(data) {
         <div class="doc-meta-col">
           <div class="doc-meta-row">
             <span class="doc-meta-label">Semester</span>
-            <span>: ${data.selectedSemester || "Gasal"}</span>
+            <span>: ${data.selectedSemester || "Genap"}</span>
           </div>
           <div class="doc-meta-row">
             <span class="doc-meta-label">Wali Kelas</span>

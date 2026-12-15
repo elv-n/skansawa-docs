@@ -35,7 +35,7 @@ export function createSelector() {
   /** @type {string | null} */
   let selectedClass = null;
   /** @type {string} */
-  let selectedSemester = "Gasal";
+  let selectedSemester = "Genap";
 
   // Store the generated pages data
   let currentPagesData = [];
@@ -75,8 +75,8 @@ export function createSelector() {
         <div class="select-group" id="group-semester">
           <label class="select-label" for="select-semester">Semester</label>
           <select class="select-input" id="select-semester">
-            <option value="Gasal" selected>Gasal</option>
-            <option value="Genap">Genap</option>
+            <option value="Gasal" disabled>Gasal</option>
+            <option value="Genap" selected>Genap</option>
           </select>
         </div>
       </div>

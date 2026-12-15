@@ -59,7 +59,7 @@ export function generatePresensiKelasLandscape(data) {
       <table class="ls-meta-table">
         <tr>
           <td class="ls-mt-left"><span class="ls-lbl">Kelas</span>&nbsp;:&nbsp;${selectedClass}</td>
-          <td class="ls-mt-right"><span class="ls-lbl">Semester</span>&nbsp;:&nbsp;${selectedSemester || 'Gasal'}</td>
+          <td class="ls-mt-right"><span class="ls-lbl">Semester</span>&nbsp;:&nbsp;${selectedSemester || 'Genap'}</td>
         </tr>
         <tr>
           <td class="ls-mt-left"><span class="ls-lbl">Bulan</span>&nbsp;:&nbsp;................................</td>
