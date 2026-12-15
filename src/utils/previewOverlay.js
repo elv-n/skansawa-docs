@@ -19,40 +19,15 @@ export function showPreviewOverlay(htmlPages, isLandscape) {
   // Create container
   const overlay = document.createElement('div');
   overlay.id = 'preview-overlay';
-  overlay.style.position = 'absolute';
-  overlay.style.top = '0';
-  overlay.style.left = '0';
-  overlay.style.width = '100%';
-  overlay.style.minHeight = '100vh';
-  overlay.style.backgroundColor = '#d1d5db';
-  overlay.style.padding = '40px 20px 100px';
-  overlay.style.display = 'flex';
-  overlay.style.flexDirection = 'column';
-  overlay.style.alignItems = 'center';
-  overlay.style.zIndex = '50';
+  overlay.className = 'preview-overlay';
 
   // Toolbar
   const toolbar = document.createElement('div');
-  toolbar.style.position = 'fixed';
-  toolbar.style.bottom = '20px';
-  toolbar.style.left = '50%';
-  toolbar.style.transform = 'translateX(-50%)';
-  toolbar.style.background = 'white';
-  toolbar.style.padding = '12px 24px';
-  toolbar.style.borderRadius = '999px';
-  toolbar.style.boxShadow = '0 10px 25px rgba(0,0,0,0.1)';
-  toolbar.style.display = 'flex';
-  toolbar.style.gap = '16px';
-  toolbar.style.zIndex = '1000';
+  toolbar.className = 'preview-toolbar';
 
   const btnClose = document.createElement('button');
+  btnClose.className = 'preview-back-btn';
   btnClose.innerHTML = '⬅ Kembali';
-  btnClose.style.padding = '8px 16px';
-  btnClose.style.borderRadius = '8px';
-  btnClose.style.border = '1px solid #e5e7eb';
-  btnClose.style.background = 'white';
-  btnClose.style.cursor = 'pointer';
-  btnClose.style.fontWeight = '600';
   
   btnClose.onclick = () => {
     overlay.remove();

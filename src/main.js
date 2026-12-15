@@ -22,8 +22,8 @@ async function init() {
         <div class="global-spinner"></div>
         <h3 class="global-loading-title">Menyiapkan Data...</h3>
         <p class="global-loading-subtitle">Mengambil data dari Google Sheets</p>
-        <p class="global-loading-timer" style="font-size: 0.75rem; color: #9CA3AF; margin: 0;"></p>
-        <button class="global-loading-skip" style="display:none; margin-top: 8px; padding: 8px 20px; border: 1px solid #E5E7EB; border-radius: 8px; background: white; cursor: pointer; font-size: 0.85rem; color: #4B5563; transition: background 0.2s;">Lewati & Lanjutkan</button>
+        <p class="global-loading-timer"></p>
+        <button class="global-loading-skip" type="button">Lewati & Lanjutkan</button>
       </div>
     `;
     document.body.appendChild(overlay);

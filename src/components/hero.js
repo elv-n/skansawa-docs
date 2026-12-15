@@ -14,7 +14,8 @@ export function createHero() {
   </div>
 
   <p class="hero__subtitle">
-    Presensi, Jurnal dan Daftar Nilai Tahun Ajaran 2026/2027
+    Presensi, Jurnal dan Daftar Nilai<br />
+    <span class="hero__subtitle-year">Tahun Ajaran 2026/2027</span>
   </p>
 
   <p class="hero__tagline">

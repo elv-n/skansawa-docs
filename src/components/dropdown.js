@@ -11,6 +11,7 @@ import { generateDaftarNilai } from "../templates/daftar-nilai.js";
 import { downloadPDF } from "../utils/exportPdf.js";
 import { downloadExcel } from "../utils/exportExcel.js";
 import { showPreviewOverlay } from "../utils/previewOverlay.js";
+import { initGlassSelect, syncGlassSelect } from "./glassSelect.js";
 import jurnalGuruFile from "../../docs/Jurnal_guru_kelas_guruwali.xlsx?url";
 
 /** Available document types (hardcoded) */
@@ -81,17 +82,17 @@ export function createSelector() {
         </div>
       </div>
 
-      <div class="btn-print-wrapper" id="print-wrapper" style="display:flex; flex-direction:column; gap:8px;">
-        <button class="btn-print" id="btn-preview" type="button" style="background: linear-gradient(135deg, #6366F1 0%, #4F46E5 100%);">
+      <div class="btn-print-wrapper" id="print-wrapper">
+        <button class="btn-print btn-glass--preview" id="btn-preview" type="button">
           <span class="btn-print__icon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></span>
           Lihat Pratinjau
         </button>
-        <div style="display: flex; gap: 8px;">
-          <button class="btn-print" id="btn-unduh-pdf" type="button" style="flex: 1; background: linear-gradient(135deg, #EF4444 0%, #B91C1C 100%);">
+        <div class="btn-actions-row">
+          <button class="btn-print btn-glass--pdf" id="btn-unduh-pdf" type="button">
             <span class="btn-print__icon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><path d="M16 13H8"></path><path d="M16 17H8"></path><path d="M10 9H8"></path></svg></span>
             Unduh PDF
           </button>
-          <button class="btn-print" id="btn-unduh-excel" type="button" style="flex: 1; background: linear-gradient(135deg, #10B981 0%, #047857 100%);">
+          <button class="btn-print btn-glass--excel" id="btn-unduh-excel" type="button">
             <span class="btn-print__icon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="9" x2="9" y2="21"/><line x1="15" y1="9" x2="15" y2="21"/></svg></span>
             Unduh Excel
           </button>
@@ -112,6 +113,10 @@ export function createSelector() {
   const btnUnduhExcel = /** @type {HTMLButtonElement} */ (section.querySelector("#btn-unduh-excel"));
   const btnSync = /** @type {HTMLButtonElement} */ (section.querySelector("#btn-sync"));
   const syncIcon = /** @type {SVGElement} */ (section.querySelector("#sync-icon"));
+
+  initGlassSelect(selectDocument);
+  initGlassSelect(selectClass);
+  initGlassSelect(selectSemester);
 
   const PDF_ICON = `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><path d="M16 13H8"></path><path d="M16 17H8"></path><path d="M10 9H8"></path></svg>`;
   const EXCEL_ICON = `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="9" x2="9" y2="21"/><line x1="15" y1="9" x2="15" y2="21"/></svg>`;
@@ -157,7 +162,9 @@ export function createSelector() {
           <option value="" disabled selected>—</option>
         </select>
       `;
+      initGlassSelect(/** @type {HTMLSelectElement} */ (classContent.querySelector("#select-class")));
       selectSemester.disabled = true;
+      syncGlassSelect(selectSemester);
       
       btnPreview.style.display = "none";
       btnUnduhPdf.style.display = "none";
@@ -166,6 +173,7 @@ export function createSelector() {
       showActionButtons();
     } else {
       selectSemester.disabled = false;
+      syncGlassSelect(selectSemester);
       btnPreview.style.display = "";
       btnUnduhPdf.style.display = "";
       btnUnduhExcel.innerHTML = `<span class="btn-print__icon">${EXCEL_ICON}</span> Unduh Excel`;
@@ -210,7 +218,7 @@ export function createSelector() {
         filename: `${docType?.label || "dokumen"} - ${selectedClass}.pdf`,
         onProgress: (current, total) => {
           if (total > 1) {
-            btnUnduhPdf.innerHTML = `<span class="loading__spinner" style="border-top-color: white;"></span> Memproses ${current}/${total}...`;
+            btnUnduhPdf.innerHTML = `<span class="loading__spinner"></span> Memproses ${current}/${total}...`;
           }
         },
       });
@@ -326,6 +334,7 @@ export function createSelector() {
       `;
 
       const newSelect = /** @type {HTMLSelectElement} */ (classContent.querySelector("#select-class"));
+      initGlassSelect(newSelect);
       newSelect.addEventListener("change", async (e) => {
         selectedClass = /** @type {HTMLSelectElement} */ (e.target).value;
         if (selectedClass) {
@@ -343,6 +352,7 @@ export function createSelector() {
           <option value="" disabled selected>— Gagal memuat kelas —</option>
         </select>
       `;
+      initGlassSelect(/** @type {HTMLSelectElement} */ (classContent.querySelector("#select-class")));
     }
   }
 
@@ -359,7 +369,7 @@ export function createSelector() {
   function setButtonLoading(btn, isLoading, originalIcon = "", originalText = "") {
     if (isLoading) {
       btn.disabled = true;
-      btn.innerHTML = `<span class="loading__spinner" style="border-top-color: white;"></span> Memproses...`;
+      btn.innerHTML = `<span class="loading__spinner"></span> Memproses...`;
     } else {
       btn.disabled = false;
       btn.innerHTML = `<span class="btn-print__icon">${originalIcon}</span> ${originalText}`;
