@@ -38,22 +38,22 @@ function generateExcelPresensiGuru(workbook, pagesData) {
     // 14 is the standard code for Folio/F4 (8.5 x 13 inches) in Excel
     sheet.pageSetup.paperSize = 14;
     sheet.pageSetup.orientation = "portrait";
-    sheet.pageSetup.margins = { left: 0.6, right: 0.6, top: 0.6, bottom: 0.6, header: 0, footer: 0 };
+    sheet.pageSetup.margins = { left: 0.5, right: 0.5, top: 0.5, bottom: 0.5, header: 0, footer: 0 };
     sheet.pageSetup.fitToPage = true;
     sheet.pageSetup.fitToWidth = 1;
-    sheet.pageSetup.fitToHeight = 0; // Don't constrain height, let it flow to next page if needed
+    sheet.pageSetup.fitToHeight = 1;
 
     // Column Widths
     sheet.columns = [
-      { width: 4 }, // A: NO
+      { width: 4.5 }, // A: NO
       { width: 8 }, // B: NIS
-      { width: 30 }, // C: NAMA
-      { width: 4 }, // D: JK
-      ...Array(20).fill({ width: 3 }), // E-X: Pertemuan 1-20
-      { width: 3 },
-      { width: 3 },
-      { width: 3 }, // Y-AA: S, I, A
-      { width: 5 }, // AB: Ket
+      { width: 32 }, // C: NAMA
+      { width: 4.5 }, // D: JK
+      ...Array(20).fill({ width: 3.2 }), // E-X: Pertemuan 1-20
+      { width: 3.5 },
+      { width: 3.5 },
+      { width: 3.5 }, // Y-AA: S, I, A
+      { width: 5.5 }, // AB: Ket
     ];
 
     // Header
@@ -73,15 +73,36 @@ function generateExcelPresensiGuru(workbook, pagesData) {
     sheet.getCell("A3").alignment = { horizontal: "center" };
 
     // Meta
+    const metaFont = { name: "Times New Roman", size: 10 };
+    sheet.mergeCells("A5:B5");
     sheet.getCell("A5").value = `Kelas`;
+    sheet.getCell("A5").font = { ...metaFont, bold: true };
+    sheet.mergeCells("C5:O5");
     sheet.getCell("C5").value = `: ${selectedClass}`;
-    sheet.getCell("Q5").value = `Semester`;
+    sheet.getCell("C5").font = metaFont;
+    sheet.mergeCells("P5:S5");
+    sheet.getCell("P5").value = `Semester`;
+    sheet.getCell("P5").font = { ...metaFont, bold: true };
+    sheet.mergeCells("T5:AB5");
     sheet.getCell("T5").value = `: ${data.selectedSemester || "Genap"}`;
+    sheet.getCell("T5").font = metaFont;
 
+    sheet.mergeCells("A6:B6");
     sheet.getCell("A6").value = `Bulan`;
+    sheet.getCell("A6").font = { ...metaFont, bold: true };
+    sheet.mergeCells("C6:O6");
     sheet.getCell("C6").value = `: .....................................................`;
-    sheet.getCell("Q6").value = `Wali Kelas`;
+    sheet.getCell("C6").font = metaFont;
+    sheet.mergeCells("P6:S6");
+    sheet.getCell("P6").value = `Wali Kelas`;
+    sheet.getCell("P6").font = { ...metaFont, bold: true };
+    sheet.mergeCells("T6:AB6");
     sheet.getCell("T6").value = `: ${waliKelas?.nama || "-"}`;
+    sheet.getCell("T6").font = metaFont;
+    sheet.getCell("T6").alignment = { vertical: "middle", wrapText: true };
+    if (waliKelas?.nama && waliKelas.nama.length > 28) {
+      sheet.getRow(6).height = 24;
+    }
 
     // Table Header
     let row = 8;
@@ -91,7 +112,7 @@ function generateExcelPresensiGuru(workbook, pagesData) {
       bottom: { style: "thin" },
       right: { style: "thin" },
     };
-    const alignCenter = { horizontal: "center", vertical: "middle" };
+    const alignCenter = { horizontal: "center", vertical: "middle", wrapText: true };
     const fontBold = { name: "Times New Roman", bold: true, size: 10 };
 
     sheet.mergeCells(`A${row}:A${row + 2}`);
@@ -112,7 +133,7 @@ function generateExcelPresensiGuru(workbook, pagesData) {
     }
 
     sheet.mergeCells(`Y${row}:AA${row}`);
-    sheet.getCell(`Y${row}`).value = "Ketidakhadiran";
+    sheet.getCell(`Y${row}`).value = "Ketidak\nhadiran";
     sheet.mergeCells(`Y${row + 1}:Y${row + 2}`);
     sheet.getCell(`Y${row + 1}`).value = "S";
     sheet.mergeCells(`Z${row + 1}:Z${row + 2}`);
@@ -129,10 +150,12 @@ function generateExcelPresensiGuru(workbook, pagesData) {
         const cell = sheet.getCell(r, c);
         cell.border = borderAll;
         cell.alignment = alignCenter;
-        cell.font = fontBold;
+        cell.font = c >= 25 && c <= 27 && r === row ? { name: "Times New Roman", bold: true, size: 8 } : fontBold;
         cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFF5F5F5" } };
       }
     }
+    sheet.getRow(row).height = 24;
+    sheet.getRow(row + 1).height = 18;
     sheet.getRow(row + 2).height = 20;
 
     row += 3;
@@ -149,12 +172,12 @@ function generateExcelPresensiGuru(workbook, pagesData) {
         cell.border = borderAll;
         cell.font = { name: "Times New Roman", size: 10 };
         if (c === 3) {
-          cell.alignment = { horizontal: "left", vertical: "middle" };
+          cell.alignment = { horizontal: "left", vertical: "middle", wrapText: true };
         } else {
           cell.alignment = { horizontal: "center", vertical: "middle" };
         }
       }
-      sheet.getRow(row).height = 20; // Matches PDF padding
+      sheet.getRow(row).height = s.nama && s.nama.length > 30 ? 28 : 20;
       row++;
     });
 
@@ -163,15 +186,38 @@ function generateExcelPresensiGuru(workbook, pagesData) {
     const totalL = students.filter((s) => s.jk && s.jk.toUpperCase() === "L").length;
     const totalP = students.filter((s) => s.jk && s.jk.toUpperCase() === "P").length;
 
-    sheet.getCell(`D${row}`).value = `L       ${totalL}`;
-    sheet.getCell(`D${row + 1}`).value = `P       ${totalP}`;
+    sheet.getCell(`D${row}`).value = `L`;
+    sheet.getCell(`D${row}`).font = { name: "Times New Roman", size: 10 };
+    sheet.getCell(`D${row}`).alignment = { horizontal: "center" };
+    sheet.getCell(`E${row}`).value = totalL;
+    sheet.getCell(`E${row}`).font = { name: "Times New Roman", size: 10 };
+    sheet.getCell(`E${row}`).alignment = { horizontal: "center" };
 
-    // Signature
+    sheet.getCell(`D${row + 1}`).value = `P`;
+    sheet.getCell(`D${row + 1}`).font = { name: "Times New Roman", size: 10 };
+    sheet.getCell(`D${row + 1}`).alignment = { horizontal: "center" };
+    sheet.getCell(`E${row + 1}`).value = totalP;
+    sheet.getCell(`E${row + 1}`).font = { name: "Times New Roman", size: 10 };
+    sheet.getCell(`E${row + 1}`).alignment = { horizontal: "center" };
+
+    // Signature (bounded within T..AB so dots never exceed column AB)
     row += 1;
-    sheet.getCell(`T${row}`).value = `Wonosobo, ...........................................`;
+    const sigFont = { name: "Times New Roman", size: 10 };
+    sheet.mergeCells(`T${row}:AB${row}`);
+    sheet.getCell(`T${row}`).value = `Wonosobo, ...........................`;
+    sheet.getCell(`T${row}`).font = sigFont;
+
+    sheet.mergeCells(`T${row + 1}:AB${row + 1}`);
     sheet.getCell(`T${row + 1}`).value = `Guru Mata Pelajaran`;
-    sheet.getCell(`T${row + 4}`).value = `____________________________________`;
-    sheet.getCell(`T${row + 5}`).value = `NIP .............................................................`;
+    sheet.getCell(`T${row + 1}`).font = sigFont;
+
+    sheet.mergeCells(`T${row + 4}:AB${row + 4}`);
+    sheet.getCell(`T${row + 4}`).value = `______________________________`;
+    sheet.getCell(`T${row + 4}`).font = sigFont;
+
+    sheet.mergeCells(`T${row + 5}:AB${row + 5}`);
+    sheet.getCell(`T${row + 5}`).value = `NIP. .................................`;
+    sheet.getCell(`T${row + 5}`).font = sigFont;
   });
 }
 
@@ -187,18 +233,18 @@ function generateExcelPresensiKelasLandscape(workbook, pagesData) {
     sheet.pageSetup.margins = { left: 0.4, right: 0.4, top: 0.4, bottom: 0.4, header: 0, footer: 0 };
     sheet.pageSetup.fitToPage = true;
     sheet.pageSetup.fitToWidth = 1;
-    sheet.pageSetup.fitToHeight = 0;
+    sheet.pageSetup.fitToHeight = 1;
 
     // Column widths
     sheet.columns = [
       { width: 4 }, // A: NO
       { width: 8 }, // B: NIS
-      { width: 30 }, // C: NAMA
+      { width: 32 }, // C: NAMA
       { width: 4 }, // D: JK
       ...Array(31).fill({ width: 3 }), // E-AI: Tgl 1-31
-      { width: 3 },
-      { width: 3 },
-      { width: 3 }, // AJ-AL: S, I, A
+      { width: 3.2 },
+      { width: 3.2 },
+      { width: 3.2 }, // AJ-AL: S, I, A
       { width: 5 }, // AM: Ket
     ];
 
@@ -219,15 +265,33 @@ function generateExcelPresensiKelasLandscape(workbook, pagesData) {
     sheet.getCell("A3").alignment = { horizontal: "center" };
 
     // Meta
+    const metaFont = { name: "Times New Roman", size: 9 };
+    sheet.mergeCells("A4:B4");
     sheet.getCell("A4").value = `Kelas`;
-    sheet.getCell("B4").value = `: ${selectedClass}`;
+    sheet.getCell("A4").font = { ...metaFont, bold: true };
+    sheet.mergeCells("C4:U4");
+    sheet.getCell("C4").value = `: ${selectedClass}`;
+    sheet.getCell("C4").font = metaFont;
+    sheet.mergeCells("V4:Y4");
     sheet.getCell("V4").value = `Semester`;
-    sheet.getCell("X4").value = `: ${data.selectedSemester || "Genap"}`;
+    sheet.getCell("V4").font = { ...metaFont, bold: true };
+    sheet.mergeCells("Z4:AM4");
+    sheet.getCell("Z4").value = `: ${data.selectedSemester || "Genap"}`;
+    sheet.getCell("Z4").font = metaFont;
 
+    sheet.mergeCells("A5:B5");
     sheet.getCell("A5").value = `Bulan`;
-    sheet.getCell("B5").value = `: ................................`;
+    sheet.getCell("A5").font = { ...metaFont, bold: true };
+    sheet.mergeCells("C5:U5");
+    sheet.getCell("C5").value = `: ................................`;
+    sheet.getCell("C5").font = metaFont;
+    sheet.mergeCells("V5:Y5");
     sheet.getCell("V5").value = `Wali Kelas`;
-    sheet.getCell("X5").value = `: ${waliKelas?.nama || "-"}`;
+    sheet.getCell("V5").font = { ...metaFont, bold: true };
+    sheet.mergeCells("Z5:AM5");
+    sheet.getCell("Z5").value = `: ${waliKelas?.nama || "-"}`;
+    sheet.getCell("Z5").font = metaFont;
+    sheet.getCell("Z5").alignment = { vertical: "middle", wrapText: true };
 
     // Table Header
     let row = 7;
@@ -237,7 +301,7 @@ function generateExcelPresensiKelasLandscape(workbook, pagesData) {
       bottom: { style: "thin" },
       right: { style: "thin" },
     };
-    const alignCenter = { horizontal: "center", vertical: "middle" };
+    const alignCenter = { horizontal: "center", vertical: "middle", wrapText: true };
     const fontBold = { name: "Times New Roman", bold: true, size: 9 };
 
     sheet.mergeCells(`A${row}:A${row + 1}`);
@@ -258,7 +322,7 @@ function generateExcelPresensiKelasLandscape(workbook, pagesData) {
     }
 
     sheet.mergeCells(`AJ${row}:AL${row}`);
-    sheet.getCell(`AJ${row}`).value = "Ketidakhadiran";
+    sheet.getCell(`AJ${row}`).value = "Ketidak\nhadiran";
     sheet.getCell(`AJ${row + 1}`).value = "S";
     sheet.getCell(`AK${row + 1}`).value = "I";
     sheet.getCell(`AL${row + 1}`).value = "A";
@@ -272,10 +336,12 @@ function generateExcelPresensiKelasLandscape(workbook, pagesData) {
         const cell = sheet.getCell(r, c);
         cell.border = borderAll;
         cell.alignment = alignCenter;
-        cell.font = fontBold;
+        cell.font = c >= 36 && c <= 38 && r === row ? { name: "Times New Roman", bold: true, size: 7.5 } : fontBold;
         cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFF5F5F5" } };
       }
     }
+    sheet.getRow(row).height = 22;
+    sheet.getRow(row + 1).height = 17;
 
     row += 2;
 
@@ -292,12 +358,12 @@ function generateExcelPresensiKelasLandscape(workbook, pagesData) {
         cell.border = borderAll;
         cell.font = { name: "Times New Roman", size: 9 };
         if (c === 3) {
-          cell.alignment = { horizontal: "left", vertical: "middle" };
+          cell.alignment = { horizontal: "left", vertical: "middle", wrapText: true };
         } else {
           cell.alignment = { horizontal: "center", vertical: "middle" };
         }
       }
-      sheet.getRow(row).height = 17; // Matches PDF padding
+      sheet.getRow(row).height = s.nama && s.nama.length > 30 ? 24 : 17;
       row++;
     });
 
@@ -320,24 +386,39 @@ function generateExcelPresensiKelasLandscape(workbook, pagesData) {
     sheet.getCell(`D${row + 1}`).font = { name: "Times New Roman", size: 9, bold: true };
     sheet.getCell(`E${row + 1}`).font = { name: "Times New Roman", size: 9, bold: true };
 
+    const sigFontLs = { name: "Times New Roman", size: 9 };
     row += 3;
+    sheet.mergeCells(`C${row}:M${row}`);
     sheet.getCell(`C${row}`).value = `Mengetahui,`;
-    sheet.getCell(`AG${row}`).value = `Wonosobo,`;
+    sheet.getCell(`C${row}`).font = sigFontLs;
+    sheet.mergeCells(`AD${row}:AM${row}`);
+    sheet.getCell(`AD${row}`).value = `Wonosobo, ...........................`;
+    sheet.getCell(`AD${row}`).font = sigFontLs;
 
     row += 1;
+    sheet.mergeCells(`C${row}:M${row}`);
     sheet.getCell(`C${row}`).value = `Kepala Sekolah`;
-    sheet.getCell(`AG${row}`).value = `Wali Kelas`;
+    sheet.getCell(`C${row}`).font = sigFontLs;
+    sheet.mergeCells(`AD${row}:AM${row}`);
+    sheet.getCell(`AD${row}`).value = `Wali Kelas`;
+    sheet.getCell(`AD${row}`).font = sigFontLs;
 
     row += 4;
+    sheet.mergeCells(`C${row}:M${row}`);
     sheet.getCell(`C${row}`).value = `Agus Surono, S.Pd., M.M., Gr.`;
     sheet.getCell(`C${row}`).font = { name: "Times New Roman", size: 10, bold: true, underline: true };
-    sheet.getCell(`AG${row}`).value = `${waliKelas?.nama || "______________________________"}`;
-    sheet.getCell(`AG${row}`).font = { name: "Times New Roman", size: 10, bold: true, underline: true };
+    sheet.mergeCells(`AD${row}:AM${row}`);
+    sheet.getCell(`AD${row}`).value = `${waliKelas?.nama || "______________________________"}`;
+    sheet.getCell(`AD${row}`).font = { name: "Times New Roman", size: 10, bold: true, underline: true };
+    sheet.getCell(`AD${row}`).alignment = { vertical: "middle", wrapText: true };
 
     row += 1;
+    sheet.mergeCells(`C${row}:M${row}`);
     sheet.getCell(`C${row}`).value = `NIP. 19841103 201101 1 007`;
-    sheet.getCell(`AG${row}`).value =
-      `NIP. ${waliKelas?.nip || "............................................................."}`;
+    sheet.getCell(`C${row}`).font = sigFontLs;
+    sheet.mergeCells(`AD${row}:AM${row}`);
+    sheet.getCell(`AD${row}`).value = `NIP. ${waliKelas?.nip || "................................."}`;
+    sheet.getCell(`AD${row}`).font = sigFontLs;
   });
 }
 
@@ -351,10 +432,10 @@ function generateExcelPresensiKelasPortrait(workbook, pagesData) {
 
     sheet.pageSetup.paperSize = 14;
     sheet.pageSetup.orientation = "portrait";
-    sheet.pageSetup.margins = { left: 0.5, right: 0.5, top: 0.6, bottom: 0.6, header: 0, footer: 0 };
+    sheet.pageSetup.margins = { left: 0.4, right: 0.4, top: 0.5, bottom: 0.5, header: 0, footer: 0 };
     sheet.pageSetup.fitToPage = true;
     sheet.pageSetup.fitToWidth = 1;
-    sheet.pageSetup.fitToHeight = 0;
+    sheet.pageSetup.fitToHeight = 1;
 
     // Proportional column widths (will be scaled down by fitToWidth)
     sheet.columns = [
@@ -406,6 +487,7 @@ function generateExcelPresensiKelasPortrait(workbook, pagesData) {
     sheet.mergeCells("W6:AM6");
     sheet.getCell("W6").value = `Wali Kelas : ${waliKelas?.nama || ""}`;
     sheet.getCell("W6").font = { name: "Times New Roman", size: 8, bold: true };
+    sheet.getCell("W6").alignment = { vertical: "middle", wrapText: true };
 
     let row = 8;
     const headerFont = { name: "Times New Roman", size: 7, bold: true };
@@ -442,6 +524,8 @@ function generateExcelPresensiKelasPortrait(workbook, pagesData) {
         cell.alignment = { horizontal: "center", vertical: "middle", wrapText: true };
       }
     }
+    sheet.getRow(8).height = 20;
+    sheet.getRow(9).height = 16;
 
     row = 10;
     // Pad to 36 rows
@@ -458,12 +542,12 @@ function generateExcelPresensiKelasPortrait(workbook, pagesData) {
         cell.border = borderAll;
         cell.font = { name: "Times New Roman", size: 7 };
         if (c === 3) {
-          cell.alignment = { horizontal: "left", vertical: "middle" };
+          cell.alignment = { horizontal: "left", vertical: "middle", wrapText: true };
         } else {
           cell.alignment = { horizontal: "center", vertical: "middle" };
         }
       }
-      sheet.getRow(row).height = 16;
+      sheet.getRow(row).height = s.nama && s.nama.length > 24 ? 22 : 16;
       row++;
     }
 
@@ -486,24 +570,39 @@ function generateExcelPresensiKelasPortrait(workbook, pagesData) {
     sheet.getCell(`D${row + 1}`).font = { name: "Times New Roman", size: 7, bold: true };
     sheet.getCell(`E${row + 1}`).font = { name: "Times New Roman", size: 7, bold: true };
 
+    const sigFontPt = { name: "Times New Roman", size: 8 };
     row += 3;
+    sheet.mergeCells(`C${row}:L${row}`);
     sheet.getCell(`C${row}`).value = `Mengetahui,`;
-    sheet.getCell(`AE${row}`).value = `Wonosobo,`;
+    sheet.getCell(`C${row}`).font = sigFontPt;
+    sheet.mergeCells(`AC${row}:AM${row}`);
+    sheet.getCell(`AC${row}`).value = `Wonosobo, ...........................`;
+    sheet.getCell(`AC${row}`).font = sigFontPt;
 
     row += 1;
+    sheet.mergeCells(`C${row}:L${row}`);
     sheet.getCell(`C${row}`).value = `Kepala Sekolah`;
-    sheet.getCell(`AE${row}`).value = `Wali Kelas`;
+    sheet.getCell(`C${row}`).font = sigFontPt;
+    sheet.mergeCells(`AC${row}:AM${row}`);
+    sheet.getCell(`AC${row}`).value = `Wali Kelas`;
+    sheet.getCell(`AC${row}`).font = sigFontPt;
 
     row += 4;
+    sheet.mergeCells(`C${row}:L${row}`);
     sheet.getCell(`C${row}`).value = `Agus Surono, S.Pd., M.M., Gr.`;
     sheet.getCell(`C${row}`).font = { name: "Times New Roman", size: 8, bold: true, underline: true };
-    sheet.getCell(`AE${row}`).value = `${waliKelas?.nama || "______________________________"}`;
-    sheet.getCell(`AE${row}`).font = { name: "Times New Roman", size: 8, bold: true, underline: true };
+    sheet.mergeCells(`AC${row}:AM${row}`);
+    sheet.getCell(`AC${row}`).value = `${waliKelas?.nama || "______________________________"}`;
+    sheet.getCell(`AC${row}`).font = { name: "Times New Roman", size: 8, bold: true, underline: true };
+    sheet.getCell(`AC${row}`).alignment = { vertical: "middle", wrapText: true };
 
     row += 1;
+    sheet.mergeCells(`C${row}:L${row}`);
     sheet.getCell(`C${row}`).value = `NIP. 19841103 201101 1 007`;
-    sheet.getCell(`AE${row}`).value =
-      `NIP. ${waliKelas?.nip || "............................................................."}`;
+    sheet.getCell(`C${row}`).font = sigFontPt;
+    sheet.mergeCells(`AC${row}:AM${row}`);
+    sheet.getCell(`AC${row}`).value = `NIP. ${waliKelas?.nip || "................................."}`;
+    sheet.getCell(`AC${row}`).font = sigFontPt;
   });
 }
 
@@ -518,27 +617,27 @@ function generateExcelDaftarNilai(workbook, pagesData) {
     // Basic setup for F4 Portrait (210x330mm)
     sheet.pageSetup.paperSize = 14;
     sheet.pageSetup.orientation = "portrait";
-    sheet.pageSetup.margins = { left: 0.5, right: 0.5, top: 0.6, bottom: 0.6, header: 0, footer: 0 };
+    sheet.pageSetup.margins = { left: 0.4, right: 0.4, top: 0.5, bottom: 0.5, header: 0, footer: 0 };
     sheet.pageSetup.fitToPage = true;
     sheet.pageSetup.fitToWidth = 1;
-    sheet.pageSetup.fitToHeight = 0;
+    sheet.pageSetup.fitToHeight = 1;
 
     // Column Widths
     sheet.columns = [
-      { width: 4 }, // A: NO
-      { width: 7 }, // B: NIS
-      { width: 28 }, // C: NAMA
-      { width: 4 }, // D: JK
-      { width: 5 }, // E: Sumatif 1
-      { width: 5 }, // F: Sumatif 2
-      { width: 5 }, // G: Sumatif 3
-      { width: 5 }, // H: Sumatif 4
-      { width: 5 }, // I: Sumatif
-      { width: 5 }, // J: NA Sumatif
-      { width: 5 }, // K: Non Tes
-      { width: 5 }, // L: Tes
-      { width: 6 }, // M: NA SAS
-      { width: 8 }, // N: Nilai Raport
+      { width: 5 }, // A: NO
+      { width: 12.5 }, // B: NIS
+      { width: 32 }, // C: NAMA
+      { width: 5 }, // D: JK
+      { width: 8.5 }, // E: Sumatif 1
+      { width: 8.5 }, // F: Sumatif 2
+      { width: 8.5 }, // G: Sumatif 3
+      { width: 8.5 }, // H: Sumatif 4
+      { width: 8.5 }, // I: Sumatif
+      { width: 8.5 }, // J: NA Sumatif
+      { width: 7 }, // K: Non Tes
+      { width: 7 }, // L: Tes
+      { width: 10 }, // M: NA SAS
+      { width: 12 }, // N: Nilai Raport
     ];
 
     const borderAll = {
@@ -547,7 +646,7 @@ function generateExcelDaftarNilai(workbook, pagesData) {
       bottom: { style: "thin" },
       right: { style: "thin" },
     };
-    const headerFont = { name: "Times New Roman", size: 7, bold: true };
+    const headerFont = { name: "Times New Roman", size: 8, bold: true };
     const alignCenter = { horizontal: "center", vertical: "middle", wrapText: true };
 
     // Header
@@ -556,17 +655,31 @@ function generateExcelDaftarNilai(workbook, pagesData) {
     sheet.getCell("A1").font = { name: "Times New Roman", bold: true, size: 12 };
     sheet.getCell("A1").alignment = { horizontal: "center" };
 
-    // Meta
-    sheet.getCell("B3").value = `Mata Pelajaran`;
+    // Meta (merge A:B so labels never clip, and C:N for values)
+    const metaFont = { name: "Times New Roman", size: 10 };
+    sheet.mergeCells("A3:B3");
+    sheet.getCell("A3").value = `Mata Pelajaran`;
+    sheet.getCell("A3").font = metaFont;
+    sheet.getCell("A3").alignment = { vertical: "middle", shrinkToFit: true };
+    sheet.mergeCells("C3:N3");
     sheet.getCell("C3").value = `: ...............................................`;
+    sheet.getCell("C3").font = metaFont;
 
-    sheet.getCell("B4").value = `Kelas/Fase/Semester`;
+    sheet.mergeCells("A4:B4");
+    sheet.getCell("A4").value = `Kelas/Fase/Semester`;
+    sheet.getCell("A4").font = metaFont;
+    sheet.getCell("A4").alignment = { vertical: "middle", shrinkToFit: true };
+    sheet.mergeCells("C4:N4");
     sheet.getCell("C4").value = `: ${selectedClass} /.............../${data.selectedSemester || "Genap"}`;
-    sheet.getCell("C4").font = { name: "Times New Roman", size: 10, bold: true };
+    sheet.getCell("C4").font = { ...metaFont, bold: true };
 
-    sheet.getCell("B5").value = `Tahun Ajaran`;
+    sheet.mergeCells("A5:B5");
+    sheet.getCell("A5").value = `Tahun Ajaran`;
+    sheet.getCell("A5").font = metaFont;
+    sheet.getCell("A5").alignment = { vertical: "middle", shrinkToFit: true };
+    sheet.mergeCells("C5:N5");
     sheet.getCell("C5").value = `: 2026/2027`;
-    sheet.getCell("C5").font = { name: "Times New Roman", size: 10, bold: true };
+    sheet.getCell("C5").font = { ...metaFont, bold: true };
 
     // Table Header Structure
     let row = 7;
@@ -584,9 +697,9 @@ function generateExcelDaftarNilai(workbook, pagesData) {
     sheet.mergeCells(`E${row}:H${row}`);
     sheet.getCell(`E${row}`).value = "SUMATIF LINGKUP MATERI";
     sheet.getCell(`E${row + 1}`).value = "BAB/\nMATERI";
-    sheet.getCell(`F${row + 1}`).value = "BAB/\nMATER";
-    sheet.getCell(`G${row + 1}`).value = "BAB/\nMATER";
-    sheet.getCell(`H${row + 1}`).value = "BAB/\nMATER";
+    sheet.getCell(`F${row + 1}`).value = "BAB/\nMATERI";
+    sheet.getCell(`G${row + 1}`).value = "BAB/\nMATERI";
+    sheet.getCell(`H${row + 1}`).value = "BAB/\nMATERI";
     sheet.getCell(`E${row + 2}`).value = "Sumatif 1";
     sheet.getCell(`F${row + 2}`).value = "Sumatif 2";
     sheet.getCell(`G${row + 2}`).value = "Sumatif 3";
@@ -594,7 +707,7 @@ function generateExcelDaftarNilai(workbook, pagesData) {
 
     sheet.mergeCells(`I${row}:M${row}`);
     sheet.getCell(`I${row}`).value = "SUMATIF AKHIR";
-    sheet.getCell(`I${row + 1}`).value = "BAB/\nMATER";
+    sheet.getCell(`I${row + 1}`).value = "BAB/\nMATERI";
     sheet.getCell(`I${row + 2}`).value = "Sumatif";
 
     sheet.mergeCells(`J${row + 1}:J${row + 2}`);
@@ -604,10 +717,10 @@ function generateExcelDaftarNilai(workbook, pagesData) {
     sheet.mergeCells(`L${row + 1}:L${row + 2}`);
     sheet.getCell(`L${row + 1}`).value = "Tes";
     sheet.mergeCells(`M${row + 1}:M${row + 2}`);
-    sheet.getCell(`M${row + 1}`).value = "NA Sumatif\nAkhir\nSemester\n(SAS)";
+    sheet.getCell(`M${row + 1}`).value = "NA\nSumatif\nAkhir\nSemester\n(SAS)";
 
     sheet.mergeCells(`N${row}:N${row + 2}`);
-    sheet.getCell(`N${row}`).value = "Nilai Raport\n(3*S+2*SAS)\n/5";
+    sheet.getCell(`N${row}`).value = "Nilai\nRaport\n(3*S+2*SAS)\n/5";
 
     // Apply header styles
     for (let r = row; r <= row + 2; r++) {
@@ -619,6 +732,9 @@ function generateExcelDaftarNilai(workbook, pagesData) {
         cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFF5F5F5" } };
       }
     }
+    sheet.getRow(row).height = 22;
+    sheet.getRow(row + 1).height = 26;
+    sheet.getRow(row + 2).height = 28;
 
     // Data Rows
     row += 3;
@@ -633,34 +749,49 @@ function generateExcelDaftarNilai(workbook, pagesData) {
       for (let c = 1; c <= 14; c++) {
         const cell = sheet.getCell(row, c);
         cell.border = borderAll;
-        cell.font = { name: "Times New Roman", size: 8 };
+        cell.font = { name: "Times New Roman", size: 9 };
         if (c === 3) {
-          cell.alignment = { horizontal: "left", vertical: "middle" };
+          cell.alignment = { horizontal: "left", vertical: "middle", wrapText: true };
         } else {
           cell.alignment = { horizontal: "center", vertical: "middle" };
         }
       }
-      sheet.getRow(row).height = 17;
+      sheet.getRow(row).height = s.nama && s.nama.length > 30 ? 24 : 18;
       row++;
     }
 
-    // Signatures
+    // Signatures (bounded within C..E and K..N so dots never exceed column N)
+    const sigFont = { name: "Times New Roman", size: 9 };
     row += 2;
+    sheet.mergeCells(`C${row}:E${row}`);
     sheet.getCell(`C${row}`).value = `Mengetahui,`;
-    sheet.getCell(`L${row}`).value = `Wonosobo,`;
+    sheet.getCell(`C${row}`).font = sigFont;
+    sheet.mergeCells(`K${row}:N${row}`);
+    sheet.getCell(`K${row}`).value = `Wonosobo, ...........................`;
+    sheet.getCell(`K${row}`).font = sigFont;
 
     row += 1;
+    sheet.mergeCells(`C${row}:E${row}`);
     sheet.getCell(`C${row}`).value = `Kepala Sekolah`;
-    sheet.getCell(`L${row}`).value = `Guru Mata Pelajaran`;
+    sheet.getCell(`C${row}`).font = sigFont;
+    sheet.mergeCells(`K${row}:N${row}`);
+    sheet.getCell(`K${row}`).value = `Guru Mata Pelajaran`;
+    sheet.getCell(`K${row}`).font = sigFont;
 
     row += 4;
+    sheet.mergeCells(`C${row}:E${row}`);
     sheet.getCell(`C${row}`).value = `Agus Surono, S.Pd., M.M., Gr.`;
     sheet.getCell(`C${row}`).font = { name: "Times New Roman", size: 9, bold: true, underline: true };
-    sheet.getCell(`L${row}`).value = `...............................................`;
-    sheet.getCell(`L${row}`).font = { name: "Times New Roman", size: 9, bold: true, underline: true };
+    sheet.mergeCells(`K${row}:N${row}`);
+    sheet.getCell(`K${row}`).value = `______________________________`;
+    sheet.getCell(`K${row}`).font = { name: "Times New Roman", size: 9, bold: true };
 
     row += 1;
+    sheet.mergeCells(`C${row}:E${row}`);
     sheet.getCell(`C${row}`).value = `NIP. 19841103 201101 1 007`;
-    sheet.getCell(`L${row}`).value = `NIP.`;
+    sheet.getCell(`C${row}`).font = sigFont;
+    sheet.mergeCells(`K${row}:N${row}`);
+    sheet.getCell(`K${row}`).value = `NIP. .................................`;
+    sheet.getCell(`K${row}`).font = sigFont;
   });
 }
