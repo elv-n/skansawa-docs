@@ -38,7 +38,7 @@ function generateExcelPresensiGuru(workbook, pagesData) {
     // 14 is the standard code for Folio/F4 (8.5 x 13 inches) in Excel
     sheet.pageSetup.paperSize = 14;
     sheet.pageSetup.orientation = "portrait";
-    sheet.pageSetup.margins = { left: 0.5, right: 0.5, top: 0.5, bottom: 0.5, header: 0, footer: 0 };
+    sheet.pageSetup.margins = { left: 1.0, right: 0.4, top: 0.6, bottom: 0.6, header: 0, footer: 0 };
     sheet.pageSetup.fitToPage = true;
     sheet.pageSetup.fitToWidth = 1;
     sheet.pageSetup.fitToHeight = 1;
@@ -230,7 +230,7 @@ function generateExcelPresensiKelasLandscape(workbook, pagesData) {
 
     sheet.pageSetup.paperSize = 14;
     sheet.pageSetup.orientation = "landscape";
-    sheet.pageSetup.margins = { left: 0.4, right: 0.4, top: 0.4, bottom: 0.4, header: 0, footer: 0 };
+    sheet.pageSetup.margins = { left: 1.0, right: 0.4, top: 0.4, bottom: 0.4, header: 0, footer: 0 };
     sheet.pageSetup.fitToPage = true;
     sheet.pageSetup.fitToWidth = 1;
     sheet.pageSetup.fitToHeight = 1;
@@ -432,7 +432,7 @@ function generateExcelPresensiKelasPortrait(workbook, pagesData) {
 
     sheet.pageSetup.paperSize = 14;
     sheet.pageSetup.orientation = "portrait";
-    sheet.pageSetup.margins = { left: 0.4, right: 0.4, top: 0.5, bottom: 0.5, header: 0, footer: 0 };
+    sheet.pageSetup.margins = { left: 1.0, right: 0.4, top: 0.6, bottom: 0.6, header: 0, footer: 0 };
     sheet.pageSetup.fitToPage = true;
     sheet.pageSetup.fitToWidth = 1;
     sheet.pageSetup.fitToHeight = 1;
@@ -617,7 +617,7 @@ function generateExcelDaftarNilai(workbook, pagesData) {
     // Basic setup for F4 Portrait (210x330mm)
     sheet.pageSetup.paperSize = 14;
     sheet.pageSetup.orientation = "portrait";
-    sheet.pageSetup.margins = { left: 0.4, right: 0.4, top: 0.5, bottom: 0.5, header: 0, footer: 0 };
+    sheet.pageSetup.margins = { left: 1.0, right: 0.4, top: 0.6, bottom: 0.6, header: 0, footer: 0 };
     sheet.pageSetup.fitToPage = true;
     sheet.pageSetup.fitToWidth = 1;
     sheet.pageSetup.fitToHeight = 1;

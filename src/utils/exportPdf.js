@@ -13,10 +13,13 @@ export async function downloadPDF(htmlContent, options = {}) {
   const pages = Array.isArray(htmlContent) ? htmlContent : [htmlContent];
   const isLandscape = options.landscape === true;
   
-  // F4 paper size in mm
+  // F4 paper size in mm (professional binding margins matching print.css)
   const pageWidth = isLandscape ? 330 : 210;
   const pageHeight = isLandscape ? 210 : 330;
-  const padding = isLandscape ? 10 : 15; // mm
+  const marginTop = isLandscape ? 10 : 15; // mm
+  const marginRight = 10; // mm
+  const marginBottom = isLandscape ? 10 : 15; // mm
+  const marginLeft = 25; // mm (2.5cm binding margin)
 
   const pdfFilename = options.filename || 'dokumen-edudocs.pdf';
   const onProgress = options.onProgress || (() => {});
@@ -36,7 +39,7 @@ export async function downloadPDF(htmlContent, options = {}) {
   pages.forEach((pageHtml) => {
     const pageEl = document.createElement('div');
     pageEl.className = 'pdf-page-render';
-    pageEl.style.width = `${pageWidth - (padding * 2)}mm`;
+    pageEl.style.width = `${pageWidth - marginLeft - marginRight}mm`;
     pageEl.style.padding = '0';
     pageEl.style.margin = '0';
     pageEl.style.background = 'white';
@@ -56,8 +59,8 @@ export async function downloadPDF(htmlContent, options = {}) {
       orientation: isLandscape ? 'landscape' : 'portrait',
     });
 
-    const contentWidth = pageWidth - (padding * 2);
-    const contentHeight = pageHeight - (padding * 2);
+    const contentWidth = pageWidth - marginLeft - marginRight;
+    const maxContentHeight = pageHeight - marginTop - marginBottom;
     const pageElements = pdfContainer.querySelectorAll('.pdf-page-render');
     const total = pageElements.length;
 
@@ -73,7 +76,15 @@ export async function downloadPDF(htmlContent, options = {}) {
       });
 
       const imgData = canvas.toDataURL('image/jpeg', 0.92);
-      pdf.addImage(imgData, 'JPEG', padding, padding, contentWidth, contentHeight);
+      const naturalHeight = (canvas.height * contentWidth) / canvas.width;
+      let drawWidth = contentWidth;
+      let drawHeight = naturalHeight;
+      if (drawHeight > maxContentHeight) {
+        const scale = maxContentHeight / drawHeight;
+        drawWidth *= scale;
+        drawHeight = maxContentHeight;
+      }
+      pdf.addImage(imgData, 'JPEG', marginLeft, marginTop, drawWidth, drawHeight);
     }
 
     pdf.save(pdfFilename);
